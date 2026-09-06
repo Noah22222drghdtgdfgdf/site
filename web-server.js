@@ -2,12 +2,15 @@ import http from 'http';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { QuestClient } from './src/quest/questClient.js';
 import Database from 'better-sqlite3';
 import pg from 'pg';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+// Import QuestClient using absolute path
+const questClientPath = path.join(__dirname, 'src', 'quest', 'questClient.js');
+const { QuestClient } = await import(questClientPath);
 
 const PORT = process.env.PORT || 3004;
 
