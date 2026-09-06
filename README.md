@@ -51,4 +51,3 @@ node index.js
 
 - **Support Server:** [dsc.gg/synoraxdev](https://dsc.gg/synoraxdev)
 - **Developer:** KiT2|.ggnoobies { its2yashpatel_ } (Synora 乂 Development)
-"# site" 
