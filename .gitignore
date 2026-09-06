@@ -14,7 +14,6 @@ credentials/
 .env.local
 .env.production
 *.backup
-src/
 database.sqlite
 database.sqlite-shm
 database.sqlite-wal
