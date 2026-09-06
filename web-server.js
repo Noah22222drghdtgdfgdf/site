@@ -8,9 +8,30 @@ import pg from 'pg';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Debug: Check if src directory exists
+console.log('__dirname:', __dirname);
+console.log('process.cwd():', process.cwd());
+const srcPath = path.join(__dirname, 'src');
+const questPath = path.join(srcPath, 'quest');
+const questClientPath = path.join(questPath, 'questClient.js');
+
+console.log('srcPath exists:', fs.existsSync(srcPath));
+console.log('questPath exists:', fs.existsSync(questPath));
+console.log('questClientPath exists:', fs.existsSync(questClientPath));
+console.log('questClientPath:', questClientPath);
+
 // Import QuestClient using absolute path
-const questClientPath = path.join(__dirname, 'src', 'quest', 'questClient.js');
-const { QuestClient } = await import(questClientPath);
+let QuestClient;
+try {
+    const questModule = await import(questClientPath);
+    QuestClient = questModule.QuestClient;
+    console.log('QuestClient imported successfully');
+} catch (error) {
+    console.error('Failed to import QuestClient:', error);
+    console.error('Error details:', error.message);
+    // Don't exit, continue without QuestClient if not critical
+    QuestClient = null;
+}
 
 const PORT = process.env.PORT || 3004;
 
