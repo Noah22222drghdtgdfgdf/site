@@ -1,0 +1,22 @@
+{
+  "name": "discord-bot",
+  "version": "1.0.0",
+  "description": "Discord bot pour token et vouch",
+  "main": "discord-bot.js",
+  "type": "module",
+  "scripts": {
+    "start": "node discord-bot.js",
+    "dev": "node --watch discord-bot.js"
+  },
+  "keywords": [
+    "discord",
+    "bot",
+    "token",
+    "vouch"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "discord.js": "^14.14.1"
+  }
+}
