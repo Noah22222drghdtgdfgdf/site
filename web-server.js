@@ -8,30 +8,9 @@ import pg from 'pg';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Debug: Check if src directory exists
-console.log('__dirname:', __dirname);
-console.log('process.cwd():', process.cwd());
-const srcPath = path.join(__dirname, 'src');
-const questPath = path.join(srcPath, 'quest');
-const questClientPath = path.join(questPath, 'questClient.js');
-
-console.log('srcPath exists:', fs.existsSync(srcPath));
-console.log('questPath exists:', fs.existsSync(questPath));
-console.log('questClientPath exists:', fs.existsSync(questClientPath));
-console.log('questClientPath:', questClientPath);
-
 // Import QuestClient using absolute path
-let QuestClient;
-try {
-    const questModule = await import(questClientPath);
-    QuestClient = questModule.QuestClient;
-    console.log('QuestClient imported successfully');
-} catch (error) {
-    console.error('Failed to import QuestClient:', error);
-    console.error('Error details:', error.message);
-    // Don't exit, continue without QuestClient if not critical
-    QuestClient = null;
-}
+const questClientPath = path.join(__dirname, 'src', 'quest', 'questClient.js');
+const { QuestClient } = await import(questClientPath);
 
 const PORT = process.env.PORT || 3004;
 
@@ -61,6 +40,25 @@ function isAdminUser(userId, username) {
 const ROBUX_PRICE = 1.00; // € for 50 Robux (50 Robux = 1€)
 const ROBUX_PER_EURO = 50 / ROBUX_PRICE; // 50 Robux per €
 const CPM = 0.20; // € per 1000 views
+
+// Human-like behavior constants
+const HUMAN_BEHAVIOR = {
+    minDelayBetweenQuests: 3000, // 3 seconds minimum between quests
+    maxDelayBetweenQuests: 8000, // 8 seconds maximum between quests
+    randomFailureRate: 0.05, // 5% chance of random failure to mimic human errors
+    humanClickVariation: true // Add timing variations
+};
+
+// Helper function for random delay to mimic human behavior
+function randomDelay(min, max) {
+    const delay = Math.floor(Math.random() * (max - min + 1)) + min;
+    return new Promise(resolve => setTimeout(resolve, delay));
+}
+
+// Helper function to simulate human errors
+function shouldSimulateHumanError() {
+    return Math.random() < HUMAN_BEHAVIOR.randomFailureRate;
+}
 
 // Captcha security constants
 const CAPTCHA_REQUIRED_INTERVAL = 30 * 60 * 1000; // 30 minutes in milliseconds
@@ -2273,6 +2271,10 @@ const server = http.createServer(async (req, res) => {
                 return;
             }
 
+            // Add small random delay to mimic human reaction time
+            const humanDelay = randomDelay(500, 2000); // 0.5-2 seconds delay
+            console.log(`[HUMAN_DELAY] Adding ${humanDelay}ms human-like delay before quest completion`);
+            await humanDelay;
 
             const completed =
                 await questManager.doingQuest(
@@ -2388,8 +2390,27 @@ const server = http.createServer(async (req, res) => {
             for (const quest of validQuests) {
 
                 try {
+                    // Add random delay between quests to mimic human behavior
+                    if (validQuests.indexOf(quest) > 0) {
+                        const delay = randomDelay(HUMAN_BEHAVIOR.minDelayBetweenQuests, HUMAN_BEHAVIOR.maxDelayBetweenQuests);
+                        console.log(`[HUMAN_DELAY] Waiting ${delay}ms before next quest to mimic human behavior`);
+                        await delay;
+                    }
 
                     console.log(`[AUTO_QUEST] Attempting quest ${quest.id} (${quest.name}) - type: ${quest.type || 'unknown'}`);
+
+                    // Simulate occasional human errors
+                    if (shouldSimulateHumanError()) {
+                        console.log(`[HUMAN_ERROR] Simulating human error for quest ${quest.id}`);
+                        results.push({
+                            questId: quest.id,
+                            questName: quest.name,
+                            questType: quest.type || 'unknown',
+                            success: false,
+                            error: 'Simulated human error - will retry'
+                        });
+                        continue;
+                    }
 
                     const completed =
                         await questManager.doingQuest(
